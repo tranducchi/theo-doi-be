@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ef">
+<title>Nhật ký của bé</title>
+<style>
+:root{--bg:#f7f4ef;--card:#fff;--ink:#34312e;--muted:#817a72;--line:#eee8df;--accent:#7d9b87;--accent2:#e9f0e9;--peach:#f6e8df;--blue:#e8eff5}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:560px;margin:auto;padding:22px 16px calc(32px + env(safe-area-inset-bottom))}
+header{padding:12px 4px 18px} h1{font-size:27px;margin:0 0 5px;letter-spacing:-.6px} .sub{color:var(--muted);font-size:14px}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin:12px 0 14px}.datebar input{border:1px solid var(--line);background:white;border-radius:12px;padding:10px;font:inherit;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}.stat{background:var(--card);padding:13px 11px;border-radius:16px;border:1px solid var(--line)}.stat b{display:block;font-size:22px;margin-bottom:3px}.stat span{font-size:12px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}.panel h2{font-size:17px;margin:0 0 13px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.action{border:0;border-radius:14px;padding:14px 10px;text-align:left;font:600 15px inherit;cursor:pointer;color:var(--ink);min-height:66px}.action small{display:block;font-weight:400;font-size:12px;margin-top:4px;color:var(--muted)}.feed{background:var(--accent2)}.poop{background:var(--peach)}.hiccup{background:var(--blue)}.other{background:#f0ece7}
+form{display:grid;gap:10px}label{font-size:13px;color:var(--muted);display:grid;gap:6px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;color:var(--ink);font:inherit} .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{border:0;background:var(--accent);color:white;padding:13px;border-radius:12px;font:600 15px inherit;cursor:pointer}
+.entry{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}.entry:last-child{border:0;padding-bottom:0}.emoji{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f4f0ea;font-size:19px;flex-shrink:0}.entry-main{flex:1;min-width:0}.entry-title{font-weight:600}.entry-meta{font-size:13px;color:var(--muted);margin-top:4px}.del{border:0;background:transparent;color:#a49b91;padding:6px;font-size:18px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:18px 4px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 2px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Nhật ký của bé 🌿</h1><div class="sub">Theo dõi cữ sữa, giờ ăn, nấc và đi ị mỗi ngày</div></header>
+<div class="datebar"><strong>Ngày theo dõi</strong><input id="day" type="date"></div>
+<section class="stats">
+ <div class="stat"><b id="feedCount">0</b><span>Cữ sữa</span></div>
+ <div class="stat"><b id="milkTotal">0 ml</b><span>Tổng sữa</span></div>
+ <div class="stat"><b id="poopCount">0</b><span>Lần đi ị</span></div>
+</section>
+<section class="panel">
+ <h2>Ghi nhanh</h2>
+ <div class="actions">
+  <button class="action feed" onclick="quick('feed')">🍼 Uống sữa<small>Ghi giờ và lượng sữa</small></button>
+  <button class="action poop" onclick="quick('poop')">💩 Đi ị<small>Ghi lại lần đi ngoài</small></button>
+  <button class="action hiccup" onclick="quick('hiccup')">☺️ Bị nấc<small>Ghi thời điểm bé nấc</small></button>
+  <button class="action other" onclick="quick('meal')">🥣 Ăn / bú khác<small>Ghi giờ ăn của bé</small></button>
+ </div>
+</section>
+<section class="panel" id="editor" hidden>
+ <h2 id="formTitle">Thêm hoạt động</h2>
+ <form id="logForm">
+  <input type="hidden" id="kind">
+  <label>Thời gian<input id="time" type="datetime-local" required></label>
+  <div id="volumeWrap"><label>Lượng sữa (ml)<input id="volume" type="number" min="0" step="5" placeholder="Ví dụ: 60"></label></div>
+  <div id="detailWrap"><label>Ghi chú (không bắt buộc)<input id="detail" type="text" placeholder="Ví dụ: phân vàng, nấc 5 phút..."></label></div>
+  <div class="two"><button class="primary" type="submit">Lưu hoạt động</button><button type="button" class="action other" onclick="closeEditor()">Hủy</button></div>
+ </form>
+</section>
+<section class="panel">
+ <h2>Lịch sử trong ngày</h2>
+ <div id="entries"></div>
+</section>
+<p class="hint">Dữ liệu được lưu trên trình duyệt của iPhone này. Nếu xóa dữ liệu Safari hoặc đổi thiết bị, nhật ký có thể mất; bạn nên sao lưu định kỳ.</p>
+<footer>Nhật ký hỗ trợ theo dõi, không thay thế tư vấn y tế.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='babyDiary_v1';
+let logs=JSON.parse(localStorage.getItem(KEY)||'[]');
+const nowLocal=()=>{let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('day').value=today();
+function persist(){localStorage.setItem(KEY,JSON.stringify(logs));render()}
+function quick(kind){
+ $('kind').value=kind;
+ $('formTitle').textContent=({feed:'Ghi cữ uống sữa',poop:'Ghi lần đi ị',hiccup:'Ghi lần bị nấc',meal:'Ghi giờ ăn / bú'})[kind];
+ $('time').value=nowLocal();$('volume').value='';$('detail').value='';
+ $('volumeWrap').hidden=kind!=='feed';
+ $('detailWrap').hidden=kind==='feed';
+ $('editor').hidden=false;
+ $('editor').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeEditor(){$('editor').hidden=true}
+$('logForm').addEventListener('submit',e=>{
+ e.preventDefault();let kind=$('kind').value;
+ logs.push({id:Date.now()+Math.random(),kind,time:$('time').value,volume:kind==='feed'?Number($('volume').value||0):null,detail:$('detail').value.trim()});
+ persist();closeEditor();
+});
+$('day').addEventListener('change',render);
+function render(){
+ const day=$('day').value;
+ const items=logs.filter(x=>x.time.slice(0,10)===day).sort((a,b)=>b.time.localeCompare(a.time));
+ const feeds=items.filter(x=>x.kind==='feed');
+ $('feedCount').textContent=feeds.length;
+ $('milkTotal').textContent=feeds.reduce((s,x)=>s+(x.volume||0),0)+' ml';
+ $('poopCount').textContent=items.filter(x=>x.kind==='poop').length;
+ const names={feed:['🍼','Uống sữa'],poop:['💩','Đi ị'],hiccup:['☺️','Bị nấc'],meal:['🥣','Ăn / bú khác']};
+ $('entries').innerHTML=items.length?items.map(x=>{
+  let [emoji,name]=names[x.kind];let t=new Date(x.time);
+  let time=t.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  let extra=x.kind==='feed'?(x.volume||0)+' ml':(x.detail||'');
+  return `<div class="entry"><div class="emoji">${emoji}</div><div class="entry-main"><div class="entry-title">${name}${extra?' · '+escapeHtml(String(extra)):''}</div><div class="entry-meta">${time}${x.detail&&x.kind==='feed'?' · '+escapeHtml(x.detail):''}</div></div><button class="del" aria-label="Xóa" onclick="removeLog('${x.id}')">×</button></div>`;
+ }).join(''):'<div class="empty">Chưa có hoạt động nào được ghi trong ngày này.</div>';
+}
+function removeLog(id){if(confirm('Xóa hoạt động này?')){logs=logs.filter(x=>String(x.id)!==id);persist()}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body>
+</html>
